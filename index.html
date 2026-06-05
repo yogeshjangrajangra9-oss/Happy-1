@@ -1,0 +1,1160 @@
+<html lang="hi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🪵 फर्नीचर हिसाब-किताब</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { hindi: ['Noto Sans Devanagari', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Noto Sans Devanagari', sans-serif; }
+        body { transition: background-color 0.3s, color 0.3s; }
+        .dark body, html.dark body { background-color: #1a1612; color: #f5f0eb; }
+        html.dark { background-color: #1a1612; }
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d4a55c; border-radius: 10px; }
+        .calc-section { display: none; animation: fadeIn 0.3s ease; }
+        .calc-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .result-show { animation: slideUp 0.4s ease; }
+        .tab-btn.active { background: linear-gradient(135deg, #b45309, #d97706); color: white; box-shadow: 0 4px 15px rgba(180,83,9,0.4); transform: scale(1.05); }
+        .nav-scroll { -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+        input[type="number"] { -moz-appearance: textfield; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .card { transition: all 0.3s; }
+        html.dark .card { background: #2d2319; border-color: #5c4a3a; }
+        html.dark .result-card { background: #3d2f1f; }
+        html.dark input, html.dark select { background: #3d2f1f; border-color: #5c4a3a; color: #f5f0eb; }
+        html.dark .info-box { background: #3d2f1f; border-color: #5c4a3a; }
+        .pulse-green { animation: pulseGreen 0.6s ease; }
+        @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(5,150,105,0.4); } 70% { box-shadow: 0 0 0 10px rgba(5,150,105,0); } 100% { box-shadow: 0 0 0 0 rgba(5,150,105,0); } }
+        @media print { .no-print { display: none !important; } }
+        #quotationContent { font-size: 14px; }
+        #quotationContent table { width: 100%; border-collapse: collapse; }
+        #quotationContent th, #quotationContent td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; }
+        #quotationContent th { background: #f3e8d8; }
+        .toast { animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards; }
+        @keyframes toastIn { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; pointer-events: none; } }
+    </style>
+</head>
+<body class="bg-amber-50 text-stone-800 min-h-screen">
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-2xl shadow-2xl z-[200] text-lg font-semibold hidden"></div>
+
+<!-- HEADER -->
+<header class="bg-gradient-to-r from-amber-700 via-amber-600 to-amber-500 text-white px-4 py-3 sticky top-0 z-50 shadow-lg no-print">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">🪵</span>
+            <div>
+                <h1 class="text-xl font-bold leading-tight">फर्नीचर हिसाब-किताब</h1>
+                <p class="text-amber-100 text-xs">कारीगरों का अपना हिसाब ऐप</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleSaved()" class="bg-amber-800/50 hover:bg-amber-800 p-2.5 rounded-xl text-lg" title="बचाए हुए हिसाब">💾</button>
+            <button onclick="toggleTheme()" id="themeBtn" class="bg-amber-800/50 hover:bg-amber-800 p-2.5 rounded-xl text-lg" title="रंग बदलो">🌙</button>
+        </div>
+    </div>
+</header>
+
+<!-- NAVIGATION TABS -->
+<nav class="bg-white/80 backdrop-blur sticky top-[68px] z-40 border-b border-amber-200 no-print">
+    <div class="max-w-3xl mx-auto overflow-x-auto nav-scroll">
+        <div class="flex gap-1 p-2 min-w-max">
+            <button onclick="showSection('cft')" data-sec="cft" class="tab-btn active whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">🪵 CFT</button>
+            <button onclick="showSection('sqft')" data-sec="sqft" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">📐 स्क्वायर</button>
+            <button onclick="showSection('ply')" data-sec="ply" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">📋 प्लाई</button>
+            <button onclick="showSection('sunmica')" data-sec="sunmica" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">🎨 सनमाइका</button>
+            <button onclick="showSection('fitting')" data-sec="fitting" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">🔧 फिटिंग</button>
+            <button onclick="showSection('labor')" data-sec="labor" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">👷 मजदूरी</button>
+            <button onclick="showSection('profit')" data-sec="profit" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">💰 मुनाफा</button>
+            <button onclick="showSection('gst')" data-sec="gst" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">🧾 GST</button>
+            <button onclick="showSection('finalprice')" data-sec="finalprice" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">💵 कीमत</button>
+            <button onclick="showSection('quotation')" data-sec="quotation" class="tab-btn bg-amber-100 hover:bg-amber-200 whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0">📄 कोटेशन</button>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="max-w-3xl mx-auto px-4 py-6 pb-24">
+
+<!-- ========== 1. CFT हिसाब ========== -->
+<section id="cft" class="calc-section active">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">🪵</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">लकड़ी का CFT हिसाब</h2>
+                <p class="text-stone-500 text-sm">कुल लकड़ी का हिसाब निकालो</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 CFT क्या है?</p>
+            <p class="text-amber-800 text-sm">CFT मतलब <strong>क्यूबिक फीट</strong>। इससे पता चलता है कि लकड़ी कितनी जगह घेरती है। इसी हिसाब से लकड़ी का पैसा लगता है।</p>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-lg font-semibold mb-1">लकड़ी की लंबाई <span class="text-stone-400 text-sm">(फीट में)</span></label>
+                <input type="number" id="cft-length" placeholder="जैसे: 10" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">लकड़ी की चौड़ाई <span class="text-stone-400 text-sm">(इंच में)</span></label>
+                <input type="number" id="cft-width" placeholder="जैसे: 12" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">लकड़ी की मोटाई <span class="text-stone-400 text-sm">(इंच में)</span></label>
+                <input type="number" id="cft-thickness" placeholder="जैसे: 1.5" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50" step="0.1">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">कितनी पट्टियाँ (तख्ते)</label>
+                <input type="number" id="cft-qty" placeholder="जैसे: 10" value="1" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">एक CFT का भाव <span class="text-stone-400 text-sm">(₹ में)</span></label>
+                <input type="number" id="cft-rate" placeholder="जैसे: 350" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+        </div>
+        <button onclick="calculateCFT()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">📐 हिसाब निकालो</button>
+
+        <div id="cft-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-amber-100 to-orange-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-amber-800">कुल CFT</span>
+                    <span id="cft-totalCFT" class="text-3xl font-bold text-amber-900">0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-green-100 to-emerald-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-green-800">कुल लकड़ी खर्च</span>
+                    <span id="cft-totalCost" class="text-3xl font-bold text-green-900">₹0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">📝 यह हिसाब किस काम आता है?</p>
+                <p class="text-blue-700 text-sm mb-3">इस हिसाब से पता चलता है कि कुल कितनी लकड़ी लगी और उसका खर्च कितना आया।</p>
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm" id="cft-example"></p>
+            </div>
+            <button onclick="saveCalc('cft')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 2. स्क्वायर फीट हिसाब ========== -->
+<section id="sqft" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">📐</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">स्क्वायर फीट हिसाब</h2>
+                <p class="text-stone-500 text-sm">जगह का हिसाब निकालो</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 स्क्वायर फीट क्या है?</p>
+            <p class="text-amber-800 text-sm">इससे पता चलता है कि प्लाई, सनमाइका, पॉलिश या पेंट कितना लगेगा। लंबाई × चौड़ाई करो = स्क्वायर फीट।</p>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-lg font-semibold mb-1">लंबाई <span class="text-stone-400 text-sm">(फीट में)</span></label>
+                <input type="number" id="sqft-length" placeholder="जैसे: 8" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">चौड़ाई <span class="text-stone-400 text-sm">(फीट में)</span></label>
+                <input type="number" id="sqft-width" placeholder="जैसे: 4" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+        </div>
+        <button onclick="calculateSqFt()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">📐 हिसाब निकालो</button>
+        <div id="sqft-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-blue-100 to-indigo-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-blue-800">कुल स्क्वायर फीट</span>
+                    <span id="sqft-result" class="text-3xl font-bold text-blue-900">0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">📝 यह हिसाब किस काम आता है?</p>
+                <p class="text-blue-700 text-sm">इससे पता चलता है कि प्लाई, सनमाइका, पॉलिश या पेंट कितना लगेगा।</p>
+                <p class="font-bold text-blue-800 mt-3 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm">अगर दीवार 8 फीट लंबी और 4 फीट चौड़ी है तो = 8 × 4 = 32 स्क्वायर फीट। मतलब प्लाई या पेंट इतने हिस्से में लगेगा।</p>
+            </div>
+            <button onclick="saveCalc('sqft')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 3. प्लाई का हिसाब ========== -->
+<section id="ply" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">📋</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">प्लाई का हिसाब</h2>
+                <p class="text-stone-500 text-sm">कितनी प्लाई शीट लगेंगी</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 प्लाई कैसे गिनते हैं?</p>
+            <p class="text-amber-800 text-sm">एक प्लाई शीट 8 फीट × 4 फीट = 32 स्क्वायर फीट होती है। जितनी जगह लगे उतनी शीट निकालो।</p>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-lg font-semibold mb-1">कुल स्क्वायर फीट <span class="text-stone-400 text-sm">(जितनी जगह लगे)</span></label>
+                <input type="number" id="ply-area" placeholder="जैसे: 64" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">एक शीट का आकार <span class="text-stone-400 text-sm">(स्क्वायर फीट में)</span></label>
+                <input type="number" id="ply-sheetSize" value="32" placeholder="8×4=32" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">एक शीट का भाव <span class="text-stone-400 text-sm">(₹ में)</span></label>
+                <input type="number" id="ply-rate" placeholder="जैसे: 1200" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+        </div>
+        <button onclick="calculatePly()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">📋 हिसाब निकालो</button>
+        <div id="ply-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-purple-800">शीट लगेंगी</span>
+                    <span id="ply-sheets" class="text-3xl font-bold text-purple-900">0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-green-100 to-emerald-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-green-800">कुल प्लाई खर्च</span>
+                    <span id="ply-cost" class="text-3xl font-bold text-green-900">₹0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm" id="ply-example"></p>
+            </div>
+            <button onclick="saveCalc('ply')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 4. सनमाइका का हिसाब ========== -->
+<section id="sunmica" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">🎨</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">सनमाइका का हिसाब</h2>
+                <p class="text-stone-500 text-sm">कितनी सनमाइका शीट लगेंगी</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 सनमाइका कैसे गिनते हैं?</p>
+            <p class="text-amber-800 text-sm">एक सनमाइका शीट 8 फीट × 4 फीट = 32 स्क्वायर फीट होती है। जितनी जगह लगे उतनी शीट निकालो।</p>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-lg font-semibold mb-1">कुल जगह <span class="text-stone-400 text-sm">(स्क्वायर फीट में)</span></label>
+                <input type="number" id="sun-area" placeholder="जैसे: 64" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">एक शीट का आकार <span class="text-stone-400 text-sm">(स्क्वायर फीट में)</span></label>
+                <input type="number" id="sun-sheetSize" value="32" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">एक शीट का भाव <span class="text-stone-400 text-sm">(₹ में)</span></label>
+                <input type="number" id="sun-rate" placeholder="जैसे: 800" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+        </div>
+        <button onclick="calculateSunmica()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">🎨 हिसाब निकालो</button>
+        <div id="sun-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-pink-100 to-rose-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-pink-800">शीट लगेंगी</span>
+                    <span id="sun-sheets" class="text-3xl font-bold text-pink-900">0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-green-100 to-emerald-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-green-800">कुल सनमाइका खर्च</span>
+                    <span id="sun-cost" class="text-3xl font-bold text-green-900">₹0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm" id="sun-example"></p>
+            </div>
+            <button onclick="saveCalc('sunmica')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 5. फिटिंग का हिसाब ========== -->
+<section id="fitting" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">🔧</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">फिटिंग का हिसाब</h2>
+                <p class="text-stone-500 text-sm">हिंग, चैनल, हैंडल, लॉक का खर्च</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 फिटिंग क्या है?</p>
+            <p class="text-amber-800 text-sm">दरवाजे-खिड़की में लगने वाला सामान — हिंग (कब्जा), चैनल, हैंडल (हत्था), लॉक (ताला)। इन सबका जोड़ ही फिटिंग खर्च है।</p>
+        </div>
+        <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-lg font-semibold mb-1">हिंग (कब्जा)</label>
+                    <input type="number" id="fit-hingeQty" placeholder="कितनी" value="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    <input type="number" id="fit-hingeRate" placeholder="भाव (₹)" class="w-full text-lg p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50 mt-2">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold mb-1">चैनल</label>
+                    <input type="number" id="fit-channelQty" placeholder="कितने" value="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    <input type="number" id="fit-channelRate" placeholder="भाव (₹)" class="w-full text-lg p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50 mt-2">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold mb-1">हैंडल (हत्था)</label>
+                    <input type="number" id="fit-handleQty" placeholder="कितने" value="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    <input type="number" id="fit-handleRate" placeholder="भाव (₹)" class="w-full text-lg p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50 mt-2">
+                </div>
+                <div>
+                    <label class="block text-lg font-semibold mb-1">लॉक (ताला)</label>
+                    <input type="number" id="fit-lockQty" placeholder="कितने" value="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    <input type="number" id="fit-lockRate" placeholder="भाव (₹)" class="w-full text-lg p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50 mt-2">
+                </div>
+            </div>
+        </div>
+        <button onclick="calculateFitting()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">🔧 हिसाब निकालो</button>
+        <div id="fit-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div id="fit-items"></div>
+                <div class="result-card bg-gradient-to-r from-green-100 to-emerald-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-green-800">कुल फिटिंग खर्च</span>
+                    <span id="fit-total" class="text-3xl font-bold text-green-900">₹0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm">अगर 12 हिंग ₹25 की और 4 हैंडल ₹60 के तो = (12×25) + (4×60) = 300 + 240 = ₹540</p>
+            </div>
+            <button onclick="saveCalc('fitting')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 6. मजदूरी का हिसाब ========== -->
+<section id="labor" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">👷</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">मजदूरी का हिसाब</h2>
+                <p class="text-stone-500 text-sm">बढ़ई और हेल्पर की मजदूरी</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 मजदूरी कैसे जोड़ें?</p>
+            <p class="text-amber-800 text-sm">बढ़ई और हेल्पर की रोज़ की मजदूरी में कितने दिन काम किया, गिन लो। फिर जोड़ दो।</p>
+        </div>
+        <div class="space-y-4">
+            <div class="bg-amber-50 rounded-2xl p-4">
+                <p class="text-lg font-bold text-amber-800 mb-3">🪚 बढ़ई (कारीगर)</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-base font-semibold mb-1">रोज़ की मजदूरी (₹)</label>
+                        <input type="number" id="lab-carRate" placeholder="जैसे 1000" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-base font-semibold mb-1">कितने दिन</label>
+                        <input type="number" id="lab-carDays" placeholder="जैसे 5" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white">
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <label class="block text-base font-semibold mb-1">कितने बढ़ई <span class="text-stone-400">(अगर 1 हैं तो खाली छोड़ो)</span></label>
+                    <input type="number" id="lab-carCount" value="1" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white">
+                </div>
+            </div>
+            <div class="bg-stone-50 rounded-2xl p-4">
+                <p class="text-lg font-bold text-stone-700 mb-3">🤲 हेल्पर (सहायक)</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-base font-semibold mb-1">रोज़ की मजदूरी (₹)</label>
+                        <input type="number" id="lab-helRate" placeholder="जैसे 500" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-base font-semibold mb-1">कितने दिन</label>
+                        <input type="number" id="lab-helDays" placeholder="जैसे 5" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white">
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <label class="block text-base font-semibold mb-1">कितने हेल्पर <span class="text-stone-400">(अगर 1 है तो खाली छोड़ो)</span></label>
+                    <input type="number" id="lab-helCount" value="1" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white">
+                </div>
+            </div>
+        </div>
+        <button onclick="calculateLabor()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">👷 हिसाब निकालो</button>
+        <div id="lab-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-orange-100 to-amber-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-orange-800">बढ़ई की मजदूरी</span>
+                    <span id="lab-carTotal" class="text-2xl font-bold text-orange-900">₹0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-stone-100 to-stone-200 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-stone-700">हेल्पर की मजदूरी</span>
+                    <span id="lab-helTotal" class="text-2xl font-bold text-stone-800">₹0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-green-100 to-emerald-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-green-800">कुल मजदूरी</span>
+                    <span id="lab-grandTotal" class="text-3xl font-bold text-green-900">₹0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm">अगर 1 बढई ₹1000 रोज़ का 5 दिन काम करे और 1 हेल्पर ₹500 रोज़ का 5 दिन = (1000×5) + (500×5) = 5000 + 2500 = ₹7,500</p>
+            </div>
+            <button onclick="saveCalc('labor')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 7. मुनाफे का हिसाब ========== -->
+<section id="profit" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">💰</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">मुनाफे का हिसाब</h2>
+                <p class="text-stone-500 text-sm">कितना फायदा हुआ</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 मुनाफा कैसे निकालें?</p>
+            <p class="text-amber-800 text-sm">ग्राहक से जो पैसा लिए उसमें से अपना कुल खर्च घटा दो। बचा हुआ = मुनाफा।</p>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-lg font-semibold mb-1">आपका कुल खर्च <span class="text-stone-400 text-sm">(₹ में)</span></label>
+                <input type="number" id="prof-cost" placeholder="जैसे: 25000" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">ग्राहक से ली गई रकम <span class="text-stone-400 text-sm">(₹ में)</span></label>
+                <input type="number" id="prof-earned" placeholder="जैसे: 32000" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+        </div>
+        <button onclick="calculateProfit()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">💰 हिसाब निकालो</button>
+        <div id="prof-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-yellow-100 to-amber-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-yellow-800">मुनाफा</span>
+                    <span id="prof-profit" class="text-3xl font-bold text-yellow-900">₹0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-emerald-100 to-green-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-emerald-800">मुनाफा प्रतिशत</span>
+                    <span id="prof-percent" class="text-3xl font-bold text-emerald-900">0%</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm" id="prof-example"></p>
+            </div>
+            <button onclick="saveCalc('profit')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 8. GST का हिसाब ========== -->
+<section id="gst" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">🧾</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">GST का हिसाब</h2>
+                <p class="text-stone-500 text-sm">टैक्स जोड़कर देखो</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 GST क्या है?</p>
+            <p class="text-amber-800 text-sm">सरकार का टैक्स। अगर बिल पर GST लगता है तो पहले बिल का हिसाब निकालो, फिर GST जोड़ दो।</p>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-lg font-semibold mb-1">रकम <span class="text-stone-400 text-sm">(₹ में)</span></label>
+                <input type="number" id="gst-amount" placeholder="जैसे: 25000" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">GST प्रतिशत</label>
+                <div class="grid grid-cols-4 gap-2 mt-2">
+                    <button onclick="setGST(5)" class="gst-btn bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 rounded-xl text-lg transition-all">5%</button>
+                    <button onclick="setGST(12)" class="gst-btn bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 rounded-xl text-lg transition-all">12%</button>
+                    <button onclick="setGST(18)" class="gst-btn bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 rounded-xl text-lg transition-all">18%</button>
+                    <button onclick="setGST(28)" class="gst-btn bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 rounded-xl text-lg transition-all">28%</button>
+                </div>
+                <input type="number" id="gst-percent" placeholder="या अपना प्रतिशत भरो" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50 mt-3">
+            </div>
+        </div>
+        <button onclick="calculateGST()" class="w-full mt-6 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">🧾 हिसाब निकालो</button>
+        <div id="gst-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-red-100 to-orange-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-red-800">GST रकम</span>
+                    <span id="gst-gstAmt" class="text-3xl font-bold text-red-900">₹0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-green-100 to-emerald-100 rounded-2xl p-5 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-green-800">GST जोड़कर कुल</span>
+                    <span id="gst-grandTotal" class="text-3xl font-bold text-green-900">₹0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm" id="gst-example"></p>
+            </div>
+            <button onclick="saveCalc('gst')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 9. ग्राहक की कीमत ========== -->
+<section id="finalprice" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">💵</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">ग्राहक की कीमत</h2>
+                <p class="text-stone-500 text-sm">कुल खर्च + मुनाफा = ग्राहक को क्या बताना है</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 यह कैसे काम करता है?</p>
+            <p class="text-amber-800 text-sm">सारे खर्चे जोड़ दो, फिर अपना मुनाफा जोड़ दो। जो कुल आए वही ग्राहक को बताओ। GST चाहो तो और जोड़ सकते हो।</p>
+        </div>
+        <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-base font-semibold mb-1">🪵 लकड़ी (₹)</label>
+                    <input type="number" id="fp-wood" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+                <div>
+                    <label class="block text-base font-semibold mb-1">📋 प्लाई (₹)</label>
+                    <input type="number" id="fp-ply" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+                <div>
+                    <label class="block text-base font-semibold mb-1">🎨 सनमाइका (₹)</label>
+                    <input type="number" id="fp-sunmica" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+                <div>
+                    <label class="block text-base font-semibold mb-1">🔧 फिटिंग (₹)</label>
+                    <input type="number" id="fp-fitting" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+                <div>
+                    <label class="block text-base font-semibold mb-1">👷 मजदूरी (₹)</label>
+                    <input type="number" id="fp-labor" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+                <div>
+                    <label class="block text-base font-semibold mb-1">🚛 गाड़ी/भाड़ा (₹)</label>
+                    <input type="number" id="fp-transport" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+                <div>
+                    <label class="block text-base font-semibold mb-1">📦 अन्य खर्च (₹)</label>
+                    <input type="number" id="fp-other" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+            </div>
+            <div class="border-t-2 border-dashed border-amber-300 pt-3 mt-3">
+                <label class="block text-lg font-bold mb-2">💰 मुनाफा कितना रखना है? <span class="text-stone-400 text-sm">(₹ या %)</span></label>
+                <div class="flex gap-3">
+                    <input type="number" id="fp-profitAmt" placeholder="₹ में" class="flex-1 text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    <span class="text-2xl font-bold self-center">या</span>
+                    <input type="number" id="fp-profitPct" placeholder="% में" class="flex-1 text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+            </div>
+            <div class="border-t-2 border-dashed border-amber-300 pt-3">
+                <label class="flex items-center gap-2 text-lg font-semibold cursor-pointer">
+                    <input type="checkbox" id="fp-gstCheck" class="w-6 h-6 accent-amber-600">
+                    GST भी जोड़ना है
+                </label>
+                <input type="number" id="fp-gstPct" placeholder="GST %" value="18" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50 mt-2 hidden" id="fp-gstInput">
+            </div>
+        </div>
+        <button onclick="calculateFinalPrice()" class="w-full mt-6 bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">💵 ग्राहक की कीमत निकालो</button>
+        <div id="fp-results" class="hidden mt-6">
+            <div class="result-show space-y-3">
+                <div class="result-card bg-gradient-to-r from-stone-100 to-stone-200 rounded-2xl p-4">
+                    <div class="flex justify-between mb-1"><span class="text-base text-stone-600">🪵 लकड़ी</span><span id="fp-rWood" class="font-bold">₹0</span></div>
+                    <div class="flex justify-between mb-1"><span class="text-base text-stone-600">📋 प्लाई</span><span id="fp-rPly" class="font-bold">₹0</span></div>
+                    <div class="flex justify-between mb-1"><span class="text-base text-stone-600">🎨 सनमाइका</span><span id="fp-rSun" class="font-bold">₹0</span></div>
+                    <div class="flex justify-between mb-1"><span class="text-base text-stone-600">🔧 फिटिंग</span><span id="fp-rFit" class="font-bold">₹0</span></div>
+                    <div class="flex justify-between mb-1"><span class="text-base text-stone-600">👷 मजदूरी</span><span id="fp-rLab" class="font-bold">₹0</span></div>
+                    <div class="flex justify-between mb-1"><span class="text-base text-stone-600">🚛 भाड़ा</span><span id="fp-rTrans" class="font-bold">₹0</span></div>
+                    <div class="flex justify-between mb-2"><span class="text-base text-stone-600">📦 अन्य</span><span id="fp-rOther" class="font-bold">₹0</span></div>
+                    <div class="flex justify-between border-t-2 border-stone-300 pt-2"><span class="text-lg font-bold text-stone-800">कुल खर्च</span><span id="fp-rTotalCost" class="text-xl font-bold">₹0</span></div>
+                </div>
+                <div class="result-card bg-gradient-to-r from-yellow-100 to-amber-100 rounded-2xl p-4 flex justify-between items-center">
+                    <span class="text-lg font-semibold text-yellow-800">💰 मुनाफा</span>
+                    <span id="fp-rProfit" class="text-2xl font-bold text-yellow-900">₹0</span>
+                </div>
+                <div id="fp-gstRow" class="result-card bg-gradient-to-r from-red-100 to-orange-100 rounded-2xl p-4 flex justify-between items-center hidden">
+                    <span class="text-lg font-semibold text-red-800">🧾 GST</span>
+                    <span id="fp-rGST" class="text-2xl font-bold text-red-900">₹0</span>
+                </div>
+                <div class="result-card bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl p-6 flex justify-between items-center pulse-green shadow-xl">
+                    <span class="text-xl font-bold text-white">📢 ग्राहक को बताओ</span>
+                    <span id="fp-rFinal" class="text-4xl font-bold text-white">₹0</span>
+                </div>
+            </div>
+            <div class="info-box bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-4">
+                <p class="font-bold text-blue-800 mb-2">💡 छोटा उदाहरण:</p>
+                <p class="text-blue-700 text-sm" id="fp-example"></p>
+            </div>
+            <button onclick="saveCalc('finalprice')" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-lg font-semibold py-3 rounded-2xl active:scale-95 transition-transform">💾 इस हिसाब को बचाओ</button>
+        </div>
+    </div>
+</section>
+
+<!-- ========== 10. कोटेशन बनाओ ========== -->
+<section id="quotation" class="calc-section">
+    <div class="card bg-white rounded-3xl shadow-lg border border-amber-100 p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">📄</span>
+            <div>
+                <h2 class="text-2xl font-bold text-amber-800">कोटेशन बनाओ</h2>
+                <p class="text-stone-500 text-sm">ग्राहक के लिए कागज़ तैयार करो</p>
+            </div>
+        </div>
+        <div class="info-box bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+            <p class="text-amber-900 font-semibold mb-1">🤔 कोटेशन क्या है?</p>
+            <p class="text-amber-800 text-sm">ग्राहक को देने वाला कागज़ जिसमें लिखा होता है कि काम का कितना पैसा लगेगा। प्रिंट भी कर सकते हो।</p>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-lg font-semibold mb-1">ग्राहक का नाम</label>
+                <input type="text" id="qt-custName" placeholder="जैसे: राम प्रसाद शर्मा" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">काम का नाम</label>
+                <input type="text" id="qt-workName" placeholder="जैसे: बेडरूम की अलमारी" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">बनाने वाले का नाम / दुकान का नाम</label>
+                <input type="text" id="qt-ownerName" placeholder="जैसे: शर्मा फर्नीचर वर्क्स" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div>
+                <label class="block text-lg font-semibold mb-1">मोबाइल नंबर</label>
+                <input type="tel" id="qt-phone" placeholder="जैसे: 9876543210" class="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+            </div>
+            <div class="border-t-2 border-dashed border-amber-300 pt-4">
+                <p class="text-lg font-bold mb-3">खर्च का हिसाब भरो:</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-base font-semibold mb-1">🪵 लकड़ी (₹)</label>
+                        <input type="number" id="qt-wood" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    </div>
+                    <div>
+                        <label class="block text-base font-semibold mb-1">📋 प्लाई (₹)</label>
+                        <input type="number" id="qt-ply" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    </div>
+                    <div>
+                        <label class="block text-base font-semibold mb-1">🎨 सनमाइका (₹)</label>
+                        <input type="number" id="qt-sunmica" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    </div>
+                    <div>
+                        <label class="block text-base font-semibold mb-1">🔧 फिटिंग (₹)</label>
+                        <input type="number" id="qt-fitting" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    </div>
+                    <div>
+                        <label class="block text-base font-semibold mb-1">👷 मजदूरी (₹)</label>
+                        <input type="number" id="qt-labor" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    </div>
+                    <div>
+                        <label class="block text-base font-semibold mb-1">🚛 गाड़ी/भाड़ा (₹)</label>
+                        <input type="number" id="qt-transport" placeholder="0" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <label class="block text-lg font-bold mb-1">💰 मुनाफा प्रतिशत (%)</label>
+                    <input type="number" id="qt-profitPct" placeholder="जैसे: 20" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50">
+                </div>
+                <div class="mt-3">
+                    <label class="flex items-center gap-2 text-lg font-semibold cursor-pointer">
+                        <input type="checkbox" id="qt-gstCheck" class="w-6 h-6 accent-amber-600">
+                        GST भी जोड़ना है
+                    </label>
+                    <input type="number" id="qt-gstPct" placeholder="GST %" value="18" class="w-full text-xl p-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-amber-50/50 mt-2 hidden">
+                </div>
+            </div>
+        </div>
+        <button onclick="generateQuotation()" class="w-full mt-6 bg-gradient-to-r from-blue-600 to-indigo-500 hover:from-blue-700 hover:to-indigo-600 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">📄 कोटेशन बनाओ</button>
+        <div id="qt-results" class="hidden mt-6">
+            <div id="qt-preview" class="bg-white rounded-2xl border-2 border-stone-300 p-1 mb-4 overflow-hidden"></div>
+            <button onclick="downloadPDF()" class="w-full bg-red-600 hover:bg-red-700 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform mb-3">📥 PDF डाउनलोड करो</button>
+            <button onclick="window.print()" class="w-full bg-stone-700 hover:bg-stone-800 text-white text-xl font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">🖨️ प्रिंट करो</button>
+        </div>
+    </div>
+</section>
+
+<!-- Hidden Quotation Content for PDF -->
+<div id="quotationContent" class="hidden"></div>
+
+</main>
+
+<!-- ========== SAVED CALCULATIONS MODAL ========== -->
+<div id="savedModal" class="fixed inset-0 bg-black/50 z-[100] hidden">
+    <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl overflow-y-auto">
+        <div class="sticky top-0 bg-amber-600 text-white p-4 flex justify-between items-center">
+            <h2 class="text-xl font-bold">💾 बचाए हुए हिसाब</h2>
+            <button onclick="toggleSaved()" class="text-3xl font-bold hover:opacity-70">✕</button>
+        </div>
+        <div id="savedList" class="p-4 space-y-3">
+            <p class="text-center text-stone-400 py-8">अभी कोई हिसाब बचा नहीं है।</p>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+// ============ THEME ============
+function toggleTheme() {
+    document.documentElement.classList.toggle('dark');
+    const isDark = document.documentElement.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+(function() {
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+    }
+})();
+
+// ============ NAVIGATION ============
+function showSection(id) {
+    document.querySelectorAll('.calc-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-amber-100');
+    });
+    document.getElementById(id).classList.add('active');
+    const btn = document.querySelector(`[data-sec="${id}"]`);
+    if (btn) { btn.classList.add('active'); btn.classList.remove('bg-amber-100'); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ GST BUTTONS ============
+function setGST(val) {
+    document.getElementById('gst-percent').value = val;
+    document.querySelectorAll('.gst-btn').forEach(b => {
+        b.classList.remove('bg-amber-500', 'text-white');
+        b.classList.add('bg-amber-100');
+    });
+    event.target.classList.add('bg-amber-500', 'text-white');
+    event.target.classList.remove('bg-amber-100');
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    t.classList.add('toast');
+    setTimeout(() => { t.classList.add('hidden'); t.classList.remove('toast'); }, 3000);
+}
+
+// ============ INDIAN NUMBER FORMAT ============
+function formatMoney(n) {
+    if (n === 0) return '₹0';
+    return '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+// ============ 1. CFT CALCULATOR ============
+function calculateCFT() {
+    const L = parseFloat(document.getElementById('cft-length').value) || 0;
+    const W = parseFloat(document.getElementById('cft-width').value) || 0;
+    const T = parseFloat(document.getElementById('cft-thickness').value) || 0;
+    const Q = parseFloat(document.getElementById('cft-qty').value) || 1;
+    const R = parseFloat(document.getElementById('cft-rate').value) || 0;
+
+    if (!L || !W || !T) { alert('कृपया लंबाई, चौड़ाई और मोटाई भरो!'); return; }
+
+    const cftPerPiece = (L * W * T) / 144;
+    const totalCFT = cftPerPiece * Q;
+    const totalCost = totalCFT * R;
+
+    document.getElementById('cft-totalCFT').textContent = totalCFT.toFixed(2) + ' CFT';
+    document.getElementById('cft-totalCost').textContent = formatMoney(totalCost);
+    document.getElementById('cft-results').classList.remove('hidden');
+    document.getElementById('cft-example').innerHTML =
+        `<strong>उदाहरण:</strong> लंबाई ${L} फीट, चौड़ाई ${W} इंच, मोटाई ${T} इंच → एक पट्टी = ${cftPerPiece.toFixed(3)} CFT। ` +
+        `${Q} पट्टी = ${totalCFT.toFixed(2)} CFT। ` +
+        (R ? `भाव ₹${R}/CFT → कुल = ${formatMoney(totalCost)}` : 'भाव भरेंगे तो पैसा भी दिखेगा।');
+}
+
+// ============ 2. SQUARE FEET CALCULATOR ============
+function calculateSqFt() {
+    const L = parseFloat(document.getElementById('sqft-length').value) || 0;
+    const W = parseFloat(document.getElementById('sqft-width').value) || 0;
+    if (!L || !W) { alert('कृपया लंबाई और चौड़ाई भरो!'); return; }
+    const sqft = L * W;
+    document.getElementById('sqft-result').textContent = sqft.toFixed(2) + ' स्क्वायर फीट';
+    document.getElementById('sqft-results').classList.remove('hidden');
+}
+
+// ============ 3. PLY CALCULATOR ============
+function calculatePly() {
+    const area = parseFloat(document.getElementById('ply-area').value) || 0;
+    const sheetSize = parseFloat(document.getElementById('ply-sheetSize').value) || 32;
+    const rate = parseFloat(document.getElementById('ply-rate').value) || 0;
+    if (!area) { alert('कृपया कुल स्क्वायर फीट भरो!'); return; }
+    const sheets = Math.ceil(area / sheetSize);
+    const cost = sheets * rate;
+    document.getElementById('ply-sheets').textContent = sheets + ' शीट';
+    document.getElementById('ply-cost').textContent = formatMoney(cost);
+    document.getElementById('ply-results').classList.remove('hidden');
+    document.getElementById('ply-example').innerHTML =
+        `अगर ${area} स्क्वायर फीट जगह है और एक शीट ${sheetSize} स्क्वायर फीट की है तो ${sheets} शीट लगेंगी।` +
+        (rate ? ` ₹${rate} प्रति शीट → कुल = ${formatMoney(cost)}` : '');
+}
+
+// ============ 4. SUNMICA CALCULATOR ============
+function calculateSunmica() {
+    const area = parseFloat(document.getElementById('sun-area').value) || 0;
+    const sheetSize = parseFloat(document.getElementById('sun-sheetSize').value) || 32;
+    const rate = parseFloat(document.getElementById('sun-rate').value) || 0;
+    if (!area) { alert('कृपया कुल जगह भरो!'); return; }
+    const sheets = Math.ceil(area / sheetSize);
+    const cost = sheets * rate;
+    document.getElementById('sun-sheets').textContent = sheets + ' शीट';
+    document.getElementById('sun-cost').textContent = formatMoney(cost);
+    document.getElementById('sun-results').classList.remove('hidden');
+    document.getElementById('sun-example').innerHTML =
+        `अगर ${area} स्क्वायर फीट जगह है और एक शीट ${sheetSize} स्क्वायर फीट की है तो ${sheets} शीट लगेंगी।` +
+        (rate ? ` ₹${rate} प्रति शीट → कुल = ${formatMoney(cost)}` : '');
+}
+
+// ============ 5. FITTING CALCULATOR ============
+function calculateFitting() {
+    const items = [
+        { name: 'हिंग (कब्जा)', qty: parseFloat(document.getElementById('fit-hingeQty').value) || 0, rate: parseFloat(document.getElementById('fit-hingeRate').value) || 0 },
+        { name: 'चैनल', qty: parseFloat(document.getElementById('fit-channelQty').value) || 0, rate: parseFloat(document.getElementById('fit-channelRate').value) || 0 },
+        { name: 'हैंडल (हत्था)', qty: parseFloat(document.getElementById('fit-handleQty').value) || 0, rate: parseFloat(document.getElementById('fit-handleRate').value) || 0 },
+        { name: 'लॉक (ताला)', qty: parseFloat(document.getElementById('fit-lockQty').value) || 0, rate: parseFloat(document.getElementById('fit-lockRate').value) || 0 }
+    ];
+    let total = 0;
+    let html = '';
+    items.forEach(it => {
+        const sub = it.qty * it.rate;
+        total += sub;
+        if (it.qty > 0) {
+            html += `<div class="result-card bg-amber-50 rounded-2xl p-4 flex justify-between items-center">
+                <span class="text-base font-semibold text-amber-800">${it.name} (${it.qty} × ₹${it.rate})</span>
+                <span class="text-xl font-bold text-amber-900">${formatMoney(sub)}</span>
+            </div>`;
+        }
+    });
+    document.getElementById('fit-items').innerHTML = html;
+    document.getElementById('fit-total').textContent = formatMoney(total);
+    document.getElementById('fit-results').classList.remove('hidden');
+}
+
+// ============ 6. LABOR CALCULATOR ============
+function calculateLabor() {
+    const carRate = parseFloat(document.getElementById('lab-carRate').value) || 0;
+    const carDays = parseFloat(document.getElementById('lab-carDays').value) || 0;
+    const carCount = parseFloat(document.getElementById('lab-carCount').value) || 1;
+    const helRate = parseFloat(document.getElementById('lab-helRate').value) || 0;
+    const helDays = parseFloat(document.getElementById('lab-helDays').value) || 0;
+    const helCount = parseFloat(document.getElementById('lab-helCount').value) || 1;
+
+    if (!carRate && !helRate) { alert('कृपया मजदूरी का भाव भरो!'); return; }
+
+    const carTotal = carRate * carDays * carCount;
+    const helTotal = helRate * helDays * helCount;
+    const grandTotal = carTotal + helTotal;
+
+    document.getElementById('lab-carTotal').textContent = formatMoney(carTotal);
+    document.getElementById('lab-helTotal').textContent = formatMoney(helTotal);
+    document.getElementById('lab-grandTotal').textContent = formatMoney(grandTotal);
+    document.getElementById('lab-results').classList.remove('hidden');
+}
+
+// ============ 7. PROFIT CALCULATOR ============
+function calculateProfit() {
+    const cost = parseFloat(document.getElementById('prof-cost').value) || 0;
+    const earned = parseFloat(document.getElementById('prof-earned').value) || 0;
+    if (!cost || !earned) { alert('कृपया दोनों रकम भरो!'); return; }
+    const profit = earned - cost;
+    const percent = cost > 0 ? ((profit / cost) * 100) : 0;
+    document.getElementById('prof-profit').textContent = formatMoney(profit);
+    document.getElementById('prof-percent').textContent = percent.toFixed(1) + '%';
+    document.getElementById('prof-profit').className = profit >= 0 ? 'text-3xl font-bold text-green-900' : 'text-3xl font-bold text-red-900';
+    document.getElementById('prof-results').classList.remove('hidden');
+    document.getElementById('prof-example').innerHTML =
+        `आपने ₹${Number(cost).toLocaleString('en-IN')} खर्च किए और ₹${Number(earned).toLocaleString('en-IN')} कमाए। ` +
+        `तो फायदा हुआ ${formatMoney(profit)} जो ${percent.toFixed(1)}% है।` +
+        (profit < 0 ? ' ⚠️ नुकसान हुआ है!' : ' 👍 अच्छा काम!');
+}
+
+// ============ 8. GST CALCULATOR ============
+function calculateGST() {
+    const amount = parseFloat(document.getElementById('gst-amount').value) || 0;
+    const percent = parseFloat(document.getElementById('gst-percent').value) || 0;
+    if (!amount) { alert('कृपया रकम भरो!'); return; }
+    const gst = amount * (percent / 100);
+    const grand = amount + gst;
+    document.getElementById('gst-gstAmt').textContent = formatMoney(gst);
+    document.getElementById('gst-grandTotal').textContent = formatMoney(grand);
+    document.getElementById('gst-results').classList.remove('hidden');
+    document.getElementById('gst-example').innerHTML =
+        `अगर बिल ₹${Number(amount).toLocaleString('en-IN')} है और GST ${percent}% है तो GST = ${formatMoney(gst)}। ` +
+        `कुल देना पड़ेगा ${formatMoney(grand)}।`;
+}
+
+// ============ 9. FINAL PRICE CALCULATOR ============
+function calculateFinalPrice() {
+    const wood = parseFloat(document.getElementById('fp-wood').value) || 0;
+    const ply = parseFloat(document.getElementById('fp-ply').value) || 0;
+    const sun = parseFloat(document.getElementById('fp-sunmica').value) || 0;
+    const fit = parseFloat(document.getElementById('fp-fitting').value) || 0;
+    const lab = parseFloat(document.getElementById('fp-labor').value) || 0;
+    const trans = parseFloat(document.getElementById('fp-transport').value) || 0;
+    const other = parseFloat(document.getElementById('fp-other').value) || 0;
+    const profitAmt = parseFloat(document.getElementById('fp-profitAmt').value) || 0;
+    const profitPct = parseFloat(document.getElementById('fp-profitPct').value) || 0;
+    const gstEnabled = document.getElementById('fp-gstCheck').checked;
+    const gstPct = parseFloat(document.getElementById('fp-gstPct').value) || 18;
+
+    const totalCost = wood + ply + sun + fit + lab + trans + other;
+    let profit = profitAmt > 0 ? profitAmt : (totalCost * profitPct / 100);
+    let totalBeforeGST = totalCost + profit;
+    let gstAmount = gstEnabled ? totalBeforeGST * gstPct / 100 : 0;
+    let finalPrice = totalBeforeGST + gstAmount;
+
+    document.getElementById('fp-rWood').textContent = formatMoney(wood);
+    document.getElementById('fp-rPly').textContent = formatMoney(ply);
+    document.getElementById('fp-rSun').textContent = formatMoney(sun);
+    document.getElementById('fp-rFit').textContent = formatMoney(fit);
+    document.getElementById('fp-rLab').textContent = formatMoney(lab);
+    document.getElementById('fp-rTrans').textContent = formatMoney(trans);
+    document.getElementById('fp-rOther').textContent = formatMoney(other);
+    document.getElementById('fp-rTotalCost').textContent = formatMoney(totalCost);
+    document.getElementById('fp-rProfit').textContent = formatMoney(profit);
+
+    if (gstEnabled) {
+        document.getElementById('fp-gstRow').classList.remove('hidden');
+        document.getElementById('fp-rGST').textContent = formatMoney(gstAmount) + ` (${gstPct}%)`;
+    } else {
+        document.getElementById('fp-gstRow').classList.add('hidden');
+    }
+
+    document.getElementById('fp-rFinal').textContent = formatMoney(finalPrice);
+    document.getElementById('fp-results').classList.remove('hidden');
+    document.getElementById('fp-example').innerHTML =
+        `कुल खर्च ${formatMoney(totalCost)} + मुनाफा ${formatMoney(profit)}` +
+        (gstEnabled ? ` + GST ${formatMoney(gstAmount)} (${gstPct}%)` : '') +
+        ` = ग्राहक को बताओ <strong>${formatMoney(finalPrice)}</strong>`;
+}
+
+// GST checkbox toggle
+document.getElementById('fp-gstCheck').addEventListener('change', function() {
+    document.getElementById('fp-gstPct').classList.toggle('hidden', !this.checked);
+});
+document.getElementById('qt-gstCheck').addEventListener('change', function() {
+    document.getElementById('qt-gstPct').classList.toggle('hidden', !this.checked);
+});
+
+// ============ 10. QUOTATION ============
+function generateQuotation() {
+    const custName = document.getElementById('qt-custName').value || 'ग्राहक';
+    const workName = document.getElementById('qt-workName').value || 'फर्नीचर काम';
+    const ownerName = document.getElementById('qt-ownerName').value || '';
+    const phone = document.getElementById('qt-phone').value || '';
+    const wood = parseFloat(document.getElementById('qt-wood').value) || 0;
+    const ply = parseFloat(document.getElementById('qt-ply').value) || 0;
+    const sun = parseFloat(document.getElementById('qt-sunmica').value) || 0;
+    const fit = parseFloat(document.getElementById('qt-fitting').value) || 0;
+    const lab = parseFloat(document.getElementById('qt-labor').value) || 0;
+    const trans = parseFloat(document.getElementById('qt-transport').value) || 0;
+    const profitPct = parseFloat(document.getElementById('qt-profitPct').value) || 0;
+    const gstEnabled = document.getElementById('qt-gstCheck').checked;
+    const gstPct = parseFloat(document.getElementById('qt-gstPct').value) || 18;
+
+    const totalCost = wood + ply + sun + fit + lab + trans;
+    const profit = totalCost * profitPct / 100;
+    const subtotal = totalCost + profit;
+    const gstAmount = gstEnabled ? subtotal * gstPct / 100 : 0;
+    const grandTotal = subtotal + gstAmount;
+    const today = new Date().toLocaleDateString('hi-IN');
+
+    let rows = '';
+    const items = [
+        ['🪵 लकड़ी', wood], ['📋 प्लाई', ply], ['🎨 सनमाइका', sun],
+        ['🔧 फिटिंग', fit], ['👷 मजदूरी', lab], ['🚛 गाड़ी/भाड़ा', trans]
+    ];
+    items.forEach(([name, val]) => {
+        if (val > 0) rows += `<tr><td>${name}</td><td style="text-align:right">${formatMoney(val)}</td></tr>`;
+    });
+
+    const html = `
+    <div style="padding:20px;font-family:'Noto Sans Devanagari',sans-serif;color:#333;">
+        <div style="text-align:center;border-bottom:3px solid #b45309;padding-bottom:15px;margin-bottom:20px;">
+            <h1 style="margin:0;font-size:24px;color:#b45309;">🪵 ${ownerName || 'फर्नीचर हिसाब-किताब'}</h1>
+            ${phone ? `<p style="margin:5px 0 0;font-size:14px;color:#666;">📞 ${phone}</p>` : ''}
+        </div>
+        <div style="margin-bottom:20px;">
+            <p><strong>तारीख:</strong> ${today}</p>
+            <p><strong>ग्राहक:</strong> ${custName}</p>
+            <p><strong>काम:</strong> ${workName}</p>
+        </div>
+        <table>
+            <thead><tr><th>खर्च का हिसाब</th><th style="text-align:right">रकम (₹)</th></tr></thead>
+            <tbody>
+                ${rows}
+                <tr style="background:#f5f0eb;"><td><strong>कुल खर्च</strong></td><td style="text-align:right"><strong>${formatMoney(totalCost)}</strong></td></tr>
+                ${profit > 0 ? `<tr><td>💰 मुनाफा (${profitPct}%)</td><td style="text-align:right">${formatMoney(profit)}</td></tr>` : ''}
+                ${gstEnabled ? `<tr><td>🧾 GST (${gstPct}%)</td><td style="text-align:right">${formatMoney(gstAmount)}</td></tr>` : ''}
+                <tr style="background:#b45309;color:white;font-size:18px;">
+                    <td><strong>कुल देना</strong></td>
+                    <td style="text-align:right"><strong>${formatMoney(grandTotal)}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+        <div style="margin-top:30px;padding-top:15px;border-top:2px dashed #d4a55c;text-align:center;">
+            <p style="font-size:12px;color:#888;">फर्नीचर हिसाब-किताब ऐप से बनाया गया</p>
+            <p style="font-size:12px;color:#888;">धन्यवाद! 🙏</p>
+        </div>
+    </div>`;
+
+    document.getElementById('qt-preview').innerHTML = html;
+    document.getElementById('quotationContent').innerHTML = html;
+    document.getElementById('quotationContent').classList.remove('hidden');
+    document.getElementById('qt-results').classList.remove('hidden');
+}
+
+function downloadPDF() {
+    const element = document.getElementById('quotationContent');
+    const opt = {
+        margin: 0.5,
+        filename: 'कोटेशन.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+}
+
+// ============ SAVE / LOAD CALCULATIONS ============
+function getSaved() {
+    try { return JSON.parse(localStorage.getItem('furniture_calc') || '[]'); }
+    catch { return []; }
+}
+function setSaved(arr) {
+    localStorage.setItem('furniture_calc', JSON.stringify(arr));
+}
+const calcNames = {
+    cft: '🪵 CFT हिसाब', sqft: '📐 स्क्वायर फीट', ply: '📋 प्लाई हिसाब',
+    sunmica: '🎨 सनमाइका', fitting: '🔧 फिटिंग', labor: '👷 मजदूरी',
+    profit: '💰 मुनाफा', gst: '🧾 GST', finalprice: '💵 कीमत', quotation: '📄 कोटेशन'
+};
+
+function saveCalc(type) {
+    const saved = getSaved();
+    const now = new Date();
+    const entry = { id: Date.now(), type, date: now.toLocaleDateString('hi-IN'), time: now.toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit'}) };
+
+    // Save relevant inputs based on type
+    switch(type) {
+        case 'cft':
+            entry.inputs = { लंबाई: document.getElementById('cft-length').value, चौड़ाई: document.getElementById('cft-width').value, मोटाई: document.getElementById('cft-thickness').value, पट्टियाँ: document.getElementById('cft-qty').value, भाव: document.getElementById('cft-rate').value };
+            entry.result = document.getElementById('cft-totalCost').textContent;
+            break;
+        case 'sqft':
+            entry.inputs = { लंबाई: document.getElementById('sqft-length').value, चौड़ाई: document.getElementById('sqft-width').value };
+            entry.result = document.getElementById('sqft-result').textContent;
+            break;
+        case 'ply':
+            entry.inputs = { क्षेत्रफल: document.getElementById('ply-area').value, भाव: document.getElementById('ply-rate').value };
+            entry.result = document.getElementById('ply-cost').textContent;
+            break;
+        case 'sunmica':
+            entry.inputs = { क्षेत्रफल: document.getElementById('sun-area').value, भाव: document.getElementById('sun-rate').value };
+            entry.result = document.getElementById('sun-cost').textContent;
+            break;
+        case 'fitting':
+            entry.result = document.getElementById('fit-total').textContent;
+            break;
+        case 'labor':
+            entry.result = document.getElementById('lab-grandTotal').textContent;
+            break;
+        case 'profit':
+            entry.result = document.getElementById('prof-profit').textContent + ' (' + document.getElementById('prof-percent').textContent + ')';
+            break;
+        case 'gst':
+            entry.result = document.getElementById('gst-grandTotal').textContent;
+            break;
+        case 'finalprice':
+            entry.result = document.getElementById('fp-rFinal').textContent;
+            break;
+    }
+    saved.unshift(entry);
+    if (saved.length > 50) saved.pop(); // Keep max 50
+    setSaved(saved);
+    showToast('✅ हिसाब बचा लिया गया!');
+    renderSaved();
+}
+
+function renderSaved() {
+    const saved = getSaved();
+    const list = document.getElementById('savedList');
+    if (saved.length === 0) {
+        list.innerHTML = '<p class="text-center text-stone-400 py-8">अभी कोई हिसाब बचा नहीं है।</p>';
+        return;
+    }
+    let html = '';
+    saved.forEach(item => {
+        html += `
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200">
+            <div class="flex justify-between items-start mb-2">
+                <div>
+                    <p class="font-bold text-amber-800">${calcNames[item.type] || item.type}</p>
+                    <p class="text-sm text-stone-500">${item.date} ${item.time || ''}</p>
+                </div>
+                <button onclick="deleteSaved(${item.id})" class="text-red-400 hover:text-red-600 text-xl px-2">🗑️</button>
+            </div>
+            ${item.inputs ? `<div class="text-sm text-stone-600 mb-2">${Object.entries(item.inputs).map(([k,v]) => `${k}: ${v}`).join(' | ')}</div>` : ''}
+            <div class="bg-green-100 rounded-xl px-3 py-2 text-green-800 font-bold text-lg">${item.result || '-'}</div>
+        </div>`;
+    });
+    list.innerHTML = html;
+}
+
+function deleteSaved(id) {
+    if (!confirm('क्या इस हिसाब को मिटाना है?')) return;
+    const saved = getSaved().filter(i => i.id !== id);
+    setSaved(saved);
+    renderSaved();
+    showToast('🗑️ हिसाब मिटा दिया गया');
+}
+
+function toggleSaved() {
+    const modal = document.getElementById('savedModal');
+    modal.classList.toggle('hidden');
+    if (!modal.classList.contains('hidden')) renderSaved();
+}
+
+// Close modal on outside click
+document.getElementById('savedModal').addEventListener('click', function(e) {
+    if (e.target === this) toggleSaved();
+});
+
+// Initialize
+renderSaved();
+showSection('cft');
+</script>
+
+</body>
+</html>
